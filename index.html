@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>A Little Question 💍</title>
+
+<!-- ===== Fonts ===== -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+<style>
+/* =====================================================
+   THEME / VARIABLES
+   ===================================================== */
+:root {
+  --pink-soft:   #ffd9e6;
+  --pink-mid:    #ffb3cf;
+  --pink-deep:   #ff7eac;
+  --lavender:    #e7d6ff;
+  --peach:       #ffe3cf;
+  --mint:        #d4f5e9;
+  --ink:         #6b3a52;
+  --ink-soft:    #9a6e85;
+  --white-soft:  #fffafc;
+}
+
+/* =====================================================
+   RESET & BASE
+   ===================================================== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  font-family: 'Quicksand', sans-serif;
+  color: var(--ink);
+  overflow: hidden;
+  /* Soft pastel gradient mesh background */
+  background:
+    radial-gradient(circle at 15% 20%, var(--lavender) 0%, transparent 45%),
+    radial-gradient(circle at 85% 15%, var(--peach) 0%, transparent 45%),
+    radial-gradient(circle at 75% 85%, var(--mint) 0%, transparent 45%),
+    radial-gradient(circle at 20% 80%, var(--pink-mid) 0%, transparent 50%),
+    linear-gradient(160deg, var(--pink-soft), var(--white-soft));
+  background-attachment: fixed;
+}
+
+/* =====================================================
+   FLOATING HEARTS BACKGROUND
+   ===================================================== */
+.hearts-bg {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+.float-heart {
+  position: absolute;
+  bottom: -60px;
+  font-size: 26px;
+  opacity: 0;
+  animation: floatUp linear infinite;
+  will-change: transform, opacity;
+}
+@keyframes floatUp {
+  0%   { transform: translateY(0) rotate(0deg) scale(.7); opacity: 0; }
+  10%  { opacity: .8; }
+  90%  { opacity: .8; }
+  100% { transform: translateY(-115vh) rotate(360deg) scale(1.1); opacity: 0; }
+}
+
+/* =====================================================
+   SCREEN LAYOUT
+   ===================================================== */
+.screen {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+  transition: opacity .8s ease;
+}
+.screen.hidden  { display: none; }
+.screen.fade-out { opacity: 0; pointer-events: none; }
+
+/* =====================================================
+   QUESTION SCREEN
+   ===================================================== */
+.card {
+  background: rgba(255, 255, 255, .55);
+  backdrop-filter: blur(14px);
+  border: 2px solid rgba(255, 255, 255, .8);
+  border-radius: 36px;
+  padding: 54px 46px;
+  box-shadow: 0 24px 60px rgba(255, 126, 172, .35);
+  max-width: 560px;
+  width: 100%;
+  animation: cardIn .9s cubic-bezier(.34, 1.56, .64, 1);
+}
+@keyframes cardIn {
+  from { transform: scale(.7) translateY(40px); opacity: 0; }
+  to   { transform: scale(1)   translateY(0);   opacity: 1; }
+}
+
+#questionTitle {
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 700;
+  font-size: clamp(1.9rem, 6vw, 3.2rem);
+  line-height: 1.2;
+  color: var(--pink-deep);
+  text-shadow: 0 4px 0 rgba(255, 255, 255, .8);
+  animation: titleBounce 2.6s ease-in-out infinite;
+}
+@keyframes titleBounce {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-10px); }
+}
+
+.subtitle {
+  margin-top: 14px;
+  font-size: clamp(.95rem, 2.6vw, 1.15rem);
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+/* =====================================================
+   BUTTONS
+   ===================================================== */
+.btn-row {
+  margin-top: 38px;
+  display: flex;
+  gap: 22px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.btn {
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 600;
+  font-size: 1.25rem;
+  border: none;
+  border-radius: 50px;
+  padding: 16px 38px;
+  cursor: pointer;
+  color: #fff;
+  transition: transform .18s ease, box-shadow .18s ease;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* YES button — warm, inviting, gently bouncing */
+#yesBtn {
+  background: linear-gradient(135deg, #ff8fb8, var(--pink-deep));
+  box-shadow: 0 10px 24px rgba(255, 126, 172, .5);
+  animation: yesPulse 1.8s ease-in-out infinite;
+}
+@keyframes yesPulse {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.07); }
+}
+#yesBtn:hover {
+  transform: scale(1.18) rotate(-2deg);
+  box-shadow: 0 16px 32px rgba(255, 126, 172, .65);
+  animation-play-state: paused;
+}
+#yesBtn:active { transform: scale(.96); }
+
+/* NO button — the playful escape artist */
+#noBtn {
+  background: linear-gradient(135deg, #b9a7d6, #9a86c4);
+  box-shadow: 0 8px 18px rgba(154, 134, 196, .45);
+}
+#noBtn.escaping {
+  position: fixed;
+  z-index: 5;
+  transition: top .25s cubic-bezier(.34, 1.56, .64, 1),
+              left .25s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+/* =====================================================
+   SUCCESS SCREEN
+   ===================================================== */
+#successScreen .card { animation: cardIn 1s cubic-bezier(.34, 1.56, .64, 1); }
+
+#successTitle {
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 700;
+  font-size: clamp(2.2rem, 7vw, 3.6rem);
+  color: var(--pink-deep);
+  text-shadow: 0 4px 0 rgba(255, 255, 255, .8);
+}
+.success-text {
+  margin-top: 12px;
+  font-size: clamp(1rem, 3vw, 1.35rem);
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+/* Cute cat image with a soft bounce */
+.cat-wrap {
+  margin-top: 26px;
+  display: inline-block;
+  border-radius: 28px;
+  padding: 10px;
+  background: rgba(255, 255, 255, .7);
+  box-shadow: 0 14px 30px rgba(255, 126, 172, .4);
+  animation: catBounce 2.4s ease-in-out infinite;
+}
+@keyframes catBounce {
+  0%, 100% { transform: translateY(0)    rotate(-1.5deg); }
+  50%      { transform: translateY(-14px) rotate(1.5deg); }
+}
+.cat-wrap img {
+  display: block;
+  width: min(360px, 78vw);
+  height: auto;
+  border-radius: 20px;
+}
+
+/* =====================================================
+   FALLING HEARTS (success celebration)
+   ===================================================== */
+.fall-heart {
+  position: fixed;
+  top: -40px;
+  font-size: 24px;
+  z-index: 4;
+  pointer-events: none;
+  animation: fallDown linear forwards;
+}
+@keyframes fallDown {
+  0%   { transform: translateY(0) rotate(0deg);   opacity: 1; }
+  100% { transform: translateY(110vh) rotate(540deg); opacity: .9; }
+}
+
+/* =====================================================
+   FOOTER
+   ===================================================== */
+.footer {
+  position: fixed;
+  bottom: 14px;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  font-size: .9rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  z-index: 3;
+  letter-spacing: .3px;
+}
+</style>
+</head>
+<body>
+
+<!-- ===== Floating hearts background layer ===== -->
+<div class="hearts-bg" id="heartsBg"></div>
+
+<!-- ============================================================
+     QUESTION SCREEN
+     ============================================================ -->
+<section class="screen" id="questionScreen">
+  <div class="card">
+    <h1 id="questionTitle">Loading…</h1>
+    <p class="subtitle">Take your time… but choose wisely 😉</p>
+
+    <div class="btn-row">
+      <button class="btn" id="yesBtn">YES 💖</button>
+      <button class="btn" id="noBtn">NO 😢</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SUCCESS SCREEN (hidden until YES is clicked)
+     ============================================================ -->
+<section class="screen hidden" id="successScreen">
+  <div class="card">
+    <h1 id="successTitle">Thank you ❤️</h1>
+    <p class="success-text">You made me the happiest person 🥹</p>
+
+    <!-- Cute cat — JS tries several online sources, then a guaranteed
+         built-in illustrated cat so something adorable ALWAYS shows. -->
+    <div class="cat-wrap">
+      <img id="catImg" alt="An adorable celebrating cat" />
+    </div>
+  </div>
+</section>
+
+<!-- ===== Footer ===== -->
+<footer class="footer">Made with ❤️</footer>
+
+<script>
+/* =====================================================
+   CONFIG  —  change the question text here easily
+   e.g. "Will you be my Valentine? ❤️"
+   ===================================================== */
+const QUESTION_TEXT = "Will you marry me? ❤️";
+
+document.getElementById('questionTitle').textContent = QUESTION_TEXT;
+
+/* =====================================================
+   FLOATING HEARTS BACKGROUND
+   Continuously spawns gently rising hearts.
+   ===================================================== */
+const HEART_EMOJIS = ['💗', '💖', '💕', '🩷', '💝', '❤️'];
+const heartsBg = document.getElementById('heartsBg');
+
+function spawnFloatingHeart() {
+  const h = document.createElement('span');
+  h.className = 'float-heart';
+  h.textContent = HEART_EMOJIS[Math.floor(Math.random() * HEART_EMOJIS.length)];
+  h.style.left = Math.random() * 100 + 'vw';
+  h.style.fontSize = (16 + Math.random() * 28) + 'px';
+  const duration = 7 + Math.random() * 8;          // 7s–15s
+  h.style.animationDuration = duration + 's';
+  heartsBg.appendChild(h);
+  setTimeout(() => h.remove(), duration * 1000);   // cleanup
+}
+setInterval(spawnFloatingHeart, 600);
+for (let i = 0; i < 12; i++) setTimeout(spawnFloatingHeart, i * 250); // initial burst
+
+/* =====================================================
+   THE PLAYFUL "NO" BUTTON
+   Runs away whenever the cursor (or a tap) gets close.
+   Always stays fully inside the visible browser window.
+   ===================================================== */
+const noBtn = document.getElementById('noBtn');
+const SAFE_DISTANCE = 120;   // px — how close before it escapes
+const PADDING = 14;          // px — keep this far from window edges
+
+/* Clamp helper: keeps a value between min and max */
+function clamp(value, min, max) {
+  return Math.min(Math.max(value, min), max);
+}
+
+/* Returns the usable viewport size (accurate on mobile too) */
+function viewport() {
+  const vv = window.visualViewport;
+  return {
+    w: vv ? vv.width  : document.documentElement.clientWidth,
+    h: vv ? vv.height : document.documentElement.clientHeight
+  };
+}
+
+function moveNoButton() {
+  const rect = noBtn.getBoundingClientRect();
+
+  // First escape: lock the button at its CURRENT spot before
+  // switching to fixed positioning — prevents any visual jump.
+  if (!noBtn.classList.contains('escaping')) {
+    noBtn.style.left = rect.left + 'px';
+    noBtn.style.top  = rect.top  + 'px';
+    noBtn.classList.add('escaping');
+  }
+
+  const w = noBtn.offsetWidth  || rect.width;
+  const h = noBtn.offsetHeight || rect.height;
+  const vp = viewport();
+
+  // Largest allowed top/left so the button stays fully visible
+  const maxLeft = Math.max(PADDING, vp.w - w - PADDING);
+  const maxTop  = Math.max(PADDING, vp.h - h - PADDING);
+
+  // Pick a random spot, then clamp it firmly inside the window
+  const newLeft = clamp(PADDING + Math.random() * (maxLeft - PADDING), PADDING, maxLeft);
+  const newTop  = clamp(PADDING + Math.random() * (maxTop  - PADDING), PADDING, maxTop);
+
+  noBtn.style.left = newLeft + 'px';
+  noBtn.style.top  = newTop  + 'px';
+}
+
+/* Safety net: if the button is ever out of bounds, pull it back in */
+function keepNoButtonInside() {
+  if (!noBtn.classList.contains('escaping')) return;
+  const w = noBtn.offsetWidth;
+  const h = noBtn.offsetHeight;
+  const vp = viewport();
+  const curLeft = parseFloat(noBtn.style.left) || 0;
+  const curTop  = parseFloat(noBtn.style.top)  || 0;
+  noBtn.style.left = clamp(curLeft, PADDING, Math.max(PADDING, vp.w - w - PADDING)) + 'px';
+  noBtn.style.top  = clamp(curTop,  PADDING, Math.max(PADDING, vp.h - h - PADDING)) + 'px';
+}
+
+/* Escape when the cursor comes near (desktop) */
+document.addEventListener('mousemove', (e) => {
+  const r = noBtn.getBoundingClientRect();
+  const cx = r.left + r.width / 2;
+  const cy = r.top + r.height / 2;
+  if (Math.hypot(e.clientX - cx, e.clientY - cy) < SAFE_DISTANCE) moveNoButton();
+});
+
+/* Extra safety nets: escape on direct hover / click */
+noBtn.addEventListener('mouseenter', moveNoButton);
+noBtn.addEventListener('click', (e) => { e.preventDefault(); moveNoButton(); });
+
+/* Escape on mobile taps near the button */
+document.addEventListener('touchstart', (e) => {
+  const t = e.touches[0];
+  if (!t) return;
+  const r = noBtn.getBoundingClientRect();
+  const cx = r.left + r.width / 2;
+  const cy = r.top + r.height / 2;
+  if (Math.hypot(t.clientX - cx, t.clientY - cy) < SAFE_DISTANCE + 40) moveNoButton();
+}, { passive: true });
+
+/* Re-clamp whenever the window changes size, scrolls, or rotates */
+window.addEventListener('resize', keepNoButtonInside);
+window.addEventListener('scroll', keepNoButtonInside);
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', keepNoButtonInside);
+}
+setInterval(keepNoButtonInside, 500); // periodic guarantee it stays inside
+
+/* =====================================================
+   THE "YES" BUTTON
+   Fades out the question, reveals the success screen,
+   and launches the falling-hearts celebration.
+   ===================================================== */
+const questionScreen = document.getElementById('questionScreen');
+const successScreen  = document.getElementById('successScreen');
+
+document.getElementById('yesBtn').addEventListener('click', () => {
+  // Fade out the question screen
+  questionScreen.classList.add('fade-out');
+
+  setTimeout(() => {
+    questionScreen.classList.add('hidden');
+    successScreen.classList.remove('hidden');
+    startHeartRain();        // begin celebration
+  }, 800);
+});
+
+/* =====================================================
+   CUTE CAT LOADER
+   Tries several online cat sources in order; if every
+   one fails (offline / blocked), shows a built-in
+   illustrated cat so the screen is never empty.
+   ===================================================== */
+const catImg = document.getElementById('catImg');
+
+const CAT_SOURCES = [
+  'https://cataas.com/cat/cute?width=420&height=320&' + Date.now(),
+  'https://cataas.com/cat?width=420&height=320&' + Date.now(),
+  'https://loremflickr.com/420/320/kitten,cat'
+];
+
+/* Built-in SVG cat — always works, no internet needed */
+const FALLBACK_CAT =
+  'data:image/svg+xml;utf8,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="420" height="320" viewBox="0 0 420 320">' +
+  '<rect width="420" height="320" rx="20" fill="%23ffe3ef"/>' +
+  '<ellipse cx="210" cy="280" rx="120" ry="22" fill="%23f7c6da"/>' +
+  '<path d="M120 120 L95 60 L165 105 Z" fill="%23ffb3cf"/>' +
+  '<path d="M300 120 L325 60 L255 105 Z" fill="%23ffb3cf"/>' +
+  '<path d="M126 118 L112 82 L156 110 Z" fill="%23ff8fb8"/>' +
+  '<path d="M294 118 L308 82 L264 110 Z" fill="%23ff8fb8"/>' +
+  '<ellipse cx="210" cy="180" rx="115" ry="100" fill="%23ffc9dd"/>' +
+  '<circle cx="170" cy="165" r="15" fill="%236b3a52"/>' +
+  '<circle cx="250" cy="165" r="15" fill="%236b3a52"/>' +
+  '<circle cx="175" cy="160" r="5" fill="%23fff"/>' +
+  '<circle cx="255" cy="160" r="5" fill="%23fff"/>' +
+  '<path d="M203 195 L210 203 L217 195 Z" fill="%23ff7eac"/>' +
+  '<path d="M210 203 Q198 218 185 208 M210 203 Q222 218 235 208" ' +
+  'stroke="%236b3a52" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+  '<ellipse cx="150" cy="200" rx="16" ry="11" fill="%23ff9ec3" opacity="0.7"/>' +
+  '<ellipse cx="270" cy="200" rx="16" ry="11" fill="%23ff9ec3" opacity="0.7"/>' +
+  '<g stroke="%236b3a52" stroke-width="3" stroke-linecap="round">' +
+  '<line x1="135" y1="195" x2="80" y2="185"/>' +
+  '<line x1="135" y1="205" x2="80" y2="210"/>' +
+  '<line x1="285" y1="195" x2="340" y2="185"/>' +
+  '<line x1="285" y1="205" x2="340" y2="210"/></g>' +
+  '<text x="210" y="60" font-size="40" text-anchor="middle">' +
+  '\uD83D\uDC9D</text></svg>');
+
+function loadCat(index) {
+  if (index >= CAT_SOURCES.length) {  // all sources failed
+    catImg.src = FALLBACK_CAT;
+    return;
+  }
+  catImg.onerror = () => loadCat(index + 1);  // try next source
+  catImg.src = CAT_SOURCES[index];
+}
+loadCat(0);
+
+
+function dropHeart() {
+  const h = document.createElement('span');
+  h.className = 'fall-heart';
+  h.textContent = HEART_EMOJIS[Math.floor(Math.random() * HEART_EMOJIS.length)];
+  h.style.left = Math.random() * 100 + 'vw';
+  h.style.fontSize = (18 + Math.random() * 26) + 'px';
+  const duration = 3 + Math.random() * 4;          // 3s–7s
+  h.style.animationDuration = duration + 's';
+  document.body.appendChild(h);
+  setTimeout(() => h.remove(), duration * 1000);   // cleanup
+}
+
+function startHeartRain() {
+  for (let i = 0; i < 30; i++) setTimeout(dropHeart, i * 90); // opening burst
+  setInterval(dropHeart, 300);                                // keep raining
+}
+</script>
+</body>
+</html>
